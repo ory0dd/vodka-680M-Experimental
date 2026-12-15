@@ -1,0 +1,45 @@
+name: GPU probe (Windows build)
+
+# Builds tools/gpu-probe on a GitHub Windows runner and offers it as a downloadable artifact, so
+# nobody has to install Rust or Visual Studio just to run the read-only probe.
+on:
+  push:
+    branches: [claude/wonderful-gates-o3xmoz]
+    paths:
+      - 'tools/gpu-probe/**'
+      - '.github/workflows/gpu-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download the Agility SDK runtime (pinned SHA-256, as in get-runtimes.ps1)
+        run: .\scripts\get-runtimes.ps1 -Components D3D12
+      - name: Build the probe
+        working-directory: tools/gpu-probe
+        run: cargo build --release --locked
+      - name: Package
+        run: |
+          $out = 'probe-pkg'
+          New-Item -ItemType Directory -Force "$out\D3D12" | Out-Null
+          Copy-Item tools\gpu-probe\target\release\vodka-gpu-probe.exe $out
+          Copy-Item tools\gpu-probe\RUN.bat $out
+          Copy-Item D3D12\D3D12Core.dll "$out\D3D12\"
+          Copy-Item D3D12\*.txt "$out\D3D12\"
+          Get-FileHash "$out\vodka-gpu-probe.exe" -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vodka-gpu-probe-win64
+          path: probe-pkg
+          retention-days: 14

@@ -9,12 +9,12 @@ It is its own Cargo root (not part of the VODKA workspace) and does not touch th
 ## Run (Windows, PowerShell, from the repository root)
 
 ```powershell
-.\scripts\get-runtimes.ps1 -Components D3D12          # official Agility SDK 1.620.2, hash-checked
+.\scripts\get-runtimes.ps1 -Components D3D12          # official Agility SDK 1.620.2, hash-checked; lands in <repo>\D3D12
 cd tools\gpu-probe
 cargo build --release
 # D3D12Core.dll must sit in a D3D12 folder beside the probe exe, as for vodka.exe:
 New-Item -ItemType Directory -Force target\release\D3D12 | Out-Null
-Copy-Item ..\..\D3D12\D3D12Core.dll target\release\D3D12\   # path may differ: see where get-runtimes put it
+Copy-Item ..\..\D3D12\D3D12Core.dll target\release\D3D12\
 .\target\release\vodka-gpu-probe.exe
 ```
 
